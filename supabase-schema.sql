@@ -1,6 +1,6 @@
 -- Run this entire file in the Supabase SQL Editor (Project → SQL Editor → New query),
 -- then the files in supabase/migrations in order. The first of those replaces the
--- "Auth ..." write policies below with admin-only ones (see docs/talleres-setup.md).
+-- "Auth ..." write policies below with admin-only ones (setup notes are kept outside the repo).
 
 -- Species table
 create table if not exists species (
