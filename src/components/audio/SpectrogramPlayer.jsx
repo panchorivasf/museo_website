@@ -74,6 +74,7 @@ export default function SpectrogramPlayer({ audioUrl, altText, spectrogramMin, s
   const [nyquist, setNyquist] = useState(null);
   const [visFreqRange, setVisFreqRange] = useState({ min: 0, max: null }); // Hz
   const [bakedImage, setBakedImage] = useState(null);
+  const [bakedFailed, setBakedFailed] = useState(false);
 
   const freqMinHz = toHz(spectrogramMin);
   const freqMaxHz = toHz(spectrogramMax);
@@ -88,12 +89,13 @@ export default function SpectrogramPlayer({ audioUrl, altText, spectrogramMin, s
   );
 
   useEffect(() => {
+    setBakedFailed(false);
     if (!bakedMeta) { setBakedImage(null); return undefined; }
     let cancelled = false;
     const img = new Image();
     img.onload = () => { if (!cancelled) setBakedImage(img); };
     // A missing or broken picture is not fatal: the live FFT path still works.
-    img.onerror = () => { if (!cancelled) setBakedImage(null); };
+    img.onerror = () => { if (!cancelled) { setBakedImage(null); setBakedFailed(true); } };
     img.src = bakedMeta.url;
     return () => { cancelled = true; };
   }, [bakedMeta]);
@@ -244,11 +246,19 @@ export default function SpectrogramPlayer({ audioUrl, altText, spectrogramMin, s
     );
   }, [isLoaded, audioUrl, freqMinHz, freqMaxHz, fftSize, bakedImage, bakedMeta]);
 
-  // Draw static spectrogram once loaded
-  // Auto-load on mount
+  // The recordings are large WAV files, and every download counts against the
+  // Supabase egress quota. With a baked picture the page has everything it needs
+  // to show, so the audio is fetched only when the visitor presses play. Without
+  // one (or if it fails to load) the spectrogram can only be drawn from the audio,
+  // so it is fetched up front as before.
   useEffect(() => {
-    if (audioUrl) loadAudio();
-  }, [audioUrl]);
+    if (audioUrl && (!bakedMeta || bakedFailed)) loadAudio();
+  }, [audioUrl, bakedMeta, bakedFailed]);
+
+  // Show the clip's length before the audio is downloaded.
+  useEffect(() => {
+    if (!isLoaded && bakedMeta?.duration) setDuration(bakedMeta.duration);
+  }, [bakedMeta, isLoaded]);
 
   useEffect(() => {
     if ((isLoaded || bakedImage) && !isPlaying) {
@@ -476,7 +486,9 @@ export default function SpectrogramPlayer({ audioUrl, altText, spectrogramMin, s
             <SkipBack className="w-4 h-4" />
           </Button>
           <Button size="icon" onClick={isPlaying ? pause : play} className="h-10 w-10 rounded-full bg-secondary hover:bg-secondary/90 text-secondary-foreground" aria-label={isPlaying ? 'Pausar' : 'Reproducir'}>
-            {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
+            {isLoading
+              ? <span className="w-4 h-4 border-2 border-secondary-foreground border-t-transparent rounded-full animate-spin" aria-label="Cargando audio" />
+              : isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
           </Button>
           <div className="flex-1 flex items-center gap-2 text-xs font-mono text-muted-foreground">
             <span>{formatTime(currentTime)}</span>

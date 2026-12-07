@@ -25,7 +25,7 @@ const taxonOptions = [
 async function uploadFile(file) {
   const ext = file.name.split('.').pop();
   const fileName = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-  const { error } = await supabase.storage.from('media').upload(fileName, file, { cacheControl: '3600' });
+  const { error } = await supabase.storage.from('media').upload(fileName, file, { cacheControl: '31536000' });
   if (error) throw error;
   const { data: { publicUrl } } = supabase.storage.from('media').getPublicUrl(fileName);
   return { url: publicUrl, originalName: file.name };

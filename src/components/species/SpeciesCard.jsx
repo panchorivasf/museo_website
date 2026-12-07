@@ -21,16 +21,12 @@ const taxonColors = {
   felinos: 'bg-rust text-rust-foreground',
 };
 
-function prefetchAudio(url) {
-  if (!url || prefetchAudio.seen?.has(url)) return;
-  (prefetchAudio.seen ??= new Set()).add(url);
-  fetch(url, { cache: 'force-cache', priority: 'low' }).catch(() => {});
-}
-
+// No audio prefetch on hover: the recordings are multi-megabyte WAVs, and
+// sweeping the mouse across the grid downloaded each one, which alone could use
+// up the Supabase egress quota. The species page fetches audio on play instead.
 export default function SpeciesCard({ species }) {
   return (
     <motion.div
-      onHoverStart={() => prefetchAudio(species.audio_url)}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       whileHover={{ y: -4 }}
