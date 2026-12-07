@@ -66,7 +66,9 @@
     --muted-foreground: 160 20% 60%;
     --accent: 87 25% 55%;
     --accent-foreground: 0 0% 100%;
-    --destructive: 0 62.8% 30.6%;
+    /* Light enough to read as text on the dark background (error messages, delete
+       icons); still dark enough for white text on red delete buttons. */
+    --destructive: 0 72% 62%;
     --destructive-foreground: 0 0% 98%;
     --border: 183 40% 18%;
     --input: 183 40% 18%;

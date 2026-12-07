@@ -3,11 +3,11 @@
 // due; claim_due_reminders marks each one sent first, so overlapping runs never
 // send twice. A reminder that fails is logged in event_emails and not retried.
 
-import { json } from '../_shared/http.ts';
+import { handle, json } from '../_shared/http.ts';
 import { deliver, loadEvent, serviceClient } from '../_shared/deliver.ts';
 import type { Kind, RegRow } from '../_shared/templates.ts';
 
-Deno.serve(async (req) => {
+Deno.serve(handle(async (req) => {
   const expected = Deno.env.get('CRON_SECRET');
   if (!expected || req.headers.get('x-cron-secret') !== expected) return json({ error: 'unauthorized' }, 401);
 
@@ -40,4 +40,4 @@ Deno.serve(async (req) => {
   }
 
   return json(summary);
-});
+}));

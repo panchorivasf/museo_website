@@ -19,6 +19,19 @@ export function preflight(req: Request): Response | null {
   return null;
 }
 
+// Wraps a handler so an unexpected failure (a database error, say) comes back as
+// { error: 'server_error', detail } instead of an opaque crash.
+export function handle(fn: (req: Request) => Promise<Response>): (req: Request) => Promise<Response> {
+  return async (req) => {
+    try {
+      return await fn(req);
+    } catch (e) {
+      console.error(e);
+      return json({ error: 'server_error', detail: e instanceof Error ? e.message : String(e) }, 500);
+    }
+  };
+}
+
 export async function readJson(req: Request): Promise<Record<string, unknown> | null> {
   try {
     const body = await req.json();

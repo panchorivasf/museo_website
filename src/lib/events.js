@@ -82,7 +82,10 @@ export async function callFunction(name, body) {
   } catch {
     payload = null;
   }
-  const e = new Error(ERRORS[payload?.error] || payload?.error || error.message);
+  const text = payload?.error === 'server_error'
+    ? `Error del servidor${payload.detail ? `: ${payload.detail}` : ''}`
+    : ERRORS[payload?.error] || payload?.error || error.message;
+  const e = new Error(text);
   e.code = payload?.error;
   e.details = payload;
   throw e;

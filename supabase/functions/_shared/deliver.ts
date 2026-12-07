@@ -15,10 +15,22 @@ export function serviceClient(): Db {
 
 export const EVENT_COLUMNS = 'id, slug, title, summary, starts_at, ends_at, timezone, location_label';
 
+// A query that failed (as opposed to finding nothing). Functions turn it into a
+// 500 with the database's message, instead of mistaking it for "not found".
+export class DbError extends Error {}
+
+export function must<T>(res: { data: T; error: { message: string } | null }, what: string): T {
+  if (res.error) {
+    console.error(what, res.error.message);
+    throw new DbError(`${what}: ${res.error.message}`);
+  }
+  return res.data;
+}
+
 export async function loadEvent(db: Db, eventId: string): Promise<{ event: EventRow; priv: PrivateRow | null } | null> {
-  const { data: event } = await db.from('events').select(EVENT_COLUMNS).eq('id', eventId).maybeSingle();
+  const event = must(await db.from('events').select(EVENT_COLUMNS).eq('id', eventId).maybeSingle(), 'events');
   if (!event) return null;
-  const { data: priv } = await db.from('event_private').select('join_url, join_details').eq('event_id', eventId).maybeSingle();
+  const priv = must(await db.from('event_private').select('join_url, join_details').eq('event_id', eventId).maybeSingle(), 'event_private');
   return { event: event as EventRow, priv: (priv as PrivateRow) ?? null };
 }
 
@@ -108,9 +120,9 @@ export async function promoteAndNotify(
   const list = ((ids as unknown[]) || []).map(x => (typeof x === 'string' ? x : (x as any)?.promote_waitlist)).filter(Boolean);
   if (!list.length) return 0;
 
-  const { data: regs } = await db.from('event_registrations')
+  const regs = must(await db.from('event_registrations')
     .select('id, name, email, token, status')
-    .in('id', list);
+    .in('id', list), 'event_registrations');
   await deliver(db, event, priv, (regs as RegRow[] || []).map(reg => ({ reg, kind: 'promoted' as Kind })), sentBy);
   return list.length;
 }

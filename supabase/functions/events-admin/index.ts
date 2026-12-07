@@ -8,15 +8,15 @@
 // POST { action: 'promote', event_id }               fill free seats from the waitlist
 // POST { action: 'cancel', registration_id, notify }  cancel someone (and promote)
 
-import { UUID_RE, json, preflight, readJson, str } from '../_shared/http.ts';
-import { deliver, loadEvent, promoteAndNotify, serviceClient, type Item } from '../_shared/deliver.ts';
+import { UUID_RE, handle, json, preflight, readJson, str } from '../_shared/http.ts';
+import { deliver, loadEvent, must, promoteAndNotify, serviceClient, type Item } from '../_shared/deliver.ts';
 import type { Kind, RegRow } from '../_shared/templates.ts';
 
 const MAX_RECIPIENTS = 1000;
 const KINDS = ['confirmation', 'reminder', 'join_link', 'custom'];
 const AUDIENCES = ['confirmed', 'waitlisted', 'active', 'attended', 'selected'];
 
-Deno.serve(async (req) => {
+Deno.serve(handle(async (req) => {
   const early = preflight(req);
   if (early) return early;
 
@@ -25,7 +25,7 @@ Deno.serve(async (req) => {
   const { data: auth } = await db.auth.getUser(jwt);
   const user = auth?.user;
   if (!user) return json({ error: 'unauthorized' }, 401);
-  const { data: admin } = await db.from('admin_users').select('user_id').eq('user_id', user.id).maybeSingle();
+  const admin = must(await db.from('admin_users').select('user_id').eq('user_id', user.id).maybeSingle(), 'admin_users');
   if (!admin) return json({ error: 'forbidden' }, 403);
 
   const body = await readJson(req);
@@ -35,18 +35,18 @@ Deno.serve(async (req) => {
   if (action === 'cancel') {
     const regId = str(body.registration_id);
     if (!UUID_RE.test(regId)) return json({ error: 'bad_request' }, 400);
-    const { data: reg } = await db.from('event_registrations')
+    const reg = must(await db.from('event_registrations')
       .select('id, event_id, name, email, token, status')
       .eq('id', regId)
-      .maybeSingle();
+      .maybeSingle(), 'event_registrations');
     if (!reg) return json({ error: 'not_found' }, 404);
     const loaded = await loadEvent(db, reg.event_id);
     if (!loaded) return json({ error: 'not_found' }, 404);
     if (reg.status === 'cancelled') return json({ promoted: 0 });
 
-    await db.from('event_registrations')
+    must(await db.from('event_registrations')
       .update({ status: 'cancelled', status_changed_at: new Date().toISOString() })
-      .eq('id', reg.id);
+      .eq('id', reg.id), 'cancel');
     if (body.notify === true) {
       await deliver(db, loaded.event, loaded.priv, [{ reg: { ...reg, status: 'cancelled' } as RegRow, kind: 'cancelled' }], user.id);
     }
@@ -110,8 +110,7 @@ Deno.serve(async (req) => {
     q = q.in('id', ids.slice(0, MAX_RECIPIENTS)).neq('status', 'cancelled');
   }
 
-  const { data: regs, error } = await q;
-  if (error) return json({ error: 'server_error' }, 500);
+  const regs = must(await q, 'event_registrations');
   if ((regs?.length || 0) > MAX_RECIPIENTS) return json({ error: 'too_many_recipients', max: MAX_RECIPIENTS }, 400);
 
   // The join link and reminders are only for people who hold a seat.
@@ -131,4 +130,4 @@ Deno.serve(async (req) => {
 
   const res = await deliver(db, event, priv, items, user.id);
   return json({ ...res, skipped });
-});
+}));

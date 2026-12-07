@@ -6,8 +6,8 @@
 // returned here, only emailed: knowing someone's address must not be enough to see
 // their join link or cancel their seat.
 
-import { EMAIL_RE, UUID_RE, json, preflight, readJson, str } from '../_shared/http.ts';
-import { deliver, loadEvent, serviceClient } from '../_shared/deliver.ts';
+import { EMAIL_RE, UUID_RE, handle, json, preflight, readJson, str } from '../_shared/http.ts';
+import { deliver, loadEvent, must, serviceClient } from '../_shared/deliver.ts';
 import type { RegRow } from '../_shared/templates.ts';
 
 // Someone signing up twice gets their email again, but not more often than this,
@@ -27,7 +27,7 @@ async function captchaOk(token: string, ip: string | null): Promise<boolean> {
   return !!out?.success;
 }
 
-Deno.serve(async (req) => {
+Deno.serve(handle(async (req) => {
   const early = preflight(req);
   if (early) return early;
 
@@ -71,10 +71,10 @@ Deno.serve(async (req) => {
   const { r_id, r_status, r_existing } = data as { r_id: string; r_status: string; r_existing: boolean };
 
   const loaded = await loadEvent(db, eventId);
-  const { data: reg } = await db.from('event_registrations')
+  const reg = must(await db.from('event_registrations')
     .select('id, name, email, token, status, confirmation_sent_at')
     .eq('id', r_id)
-    .single();
+    .single(), 'event_registrations');
 
   let emailed = false;
   if (loaded && reg) {
@@ -91,4 +91,4 @@ Deno.serve(async (req) => {
   }
 
   return json({ status: r_status, existing: r_existing, emailed });
-});
+}));

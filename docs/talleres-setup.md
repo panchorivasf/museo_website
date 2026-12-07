@@ -21,6 +21,8 @@ In Supabase → SQL Editor, run these files one at a time, in order:
 
 1. `supabase/migrations/20261206000001_admin_roles.sql`
 2. `supabase/migrations/20261206000002_events.sql`
+3. `supabase/migrations/20261207000001_service_role_grants.sql` (lets the Edge Functions use the
+   tables; without it they fail with "permission denied")
 
 Then add the admins (otherwise nobody can edit the site):
 

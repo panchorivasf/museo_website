@@ -3,12 +3,12 @@
 // status and, once confirmed, the join link; lets them cancel. Cancelling frees
 // the seat for the next person on the waitlist, who is told by email.
 
-import { UUID_RE, json, preflight, readJson, str } from '../_shared/http.ts';
-import { deliver, loadEvent, promoteAndNotify, serviceClient } from '../_shared/deliver.ts';
+import { UUID_RE, handle, json, preflight, readJson, str } from '../_shared/http.ts';
+import { deliver, loadEvent, must, promoteAndNotify, serviceClient } from '../_shared/deliver.ts';
 import { eventIsOver } from '../_shared/eventFormat.js';
 import type { RegRow } from '../_shared/templates.ts';
 
-Deno.serve(async (req) => {
+Deno.serve(handle(async (req) => {
   const early = preflight(req);
   if (early) return early;
 
@@ -18,10 +18,10 @@ Deno.serve(async (req) => {
   if (!UUID_RE.test(token) || !['get', 'cancel'].includes(action)) return json({ error: 'bad_request' }, 400);
 
   const db = serviceClient();
-  const { data: reg } = await db.from('event_registrations')
+  const reg = must(await db.from('event_registrations')
     .select('id, event_id, name, email, token, status, created_at')
     .eq('token', token)
-    .maybeSingle();
+    .maybeSingle(), 'event_registrations');
   if (!reg) return json({ error: 'not_found' }, 404);
 
   const loaded = await loadEvent(db, reg.event_id);
@@ -49,4 +49,4 @@ Deno.serve(async (req) => {
       ? { url: priv?.join_url ?? null, details: priv?.join_details ?? null }
       : null,
   });
-});
+}));
