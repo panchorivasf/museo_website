@@ -40,6 +40,8 @@ export interface Ctx {
   reg: RegRow;
   siteUrl: string;
   custom?: { subject: string; body: string };
+  // A sample sent to an admin: made-up registrant, so its personal links lead nowhere.
+  test?: boolean;
 }
 
 type Block =
@@ -122,7 +124,9 @@ function renderHtml(blocks: Block[], ctx: Ctx, heading: string, preheader: strin
 <span style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(preheader)}</span>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.bg}"><tr><td align="center" style="padding:28px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid ${C.border}">
-<tr><td style="background:${C.primary};padding:18px 24px;color:#ffffff;font-size:15px;font-weight:600;letter-spacing:.3px">Museo Bioacústico · Talleres</td></tr>
+<tr><td style="background:#ffffff;padding:18px 24px 14px;border-bottom:4px solid ${C.secondary}">
+<a href="${esc(ctx.siteUrl)}" style="text-decoration:none"><img src="${esc(ctx.siteUrl)}/email-logo.png" width="204" height="48" alt="Museo Bioacústico" style="display:block;border:0;width:204px;height:48px;font-size:20px;font-weight:700;color:${C.primary}"></a>
+</td></tr>
 <tr><td style="padding:26px 24px 8px">
 <h1 style="margin:0 0 18px;font-size:22px;line-height:1.3;color:${C.primary}">${esc(heading)}</h1>
 ${parts}
@@ -286,6 +290,13 @@ export function compose(kind: Kind, ctx: Ctx): Omit<Outgoing, 'to'> {
       ];
       break;
     }
+  }
+
+  if (ctx.test) {
+    blocks.unshift({
+      t: 'small',
+      text: 'PRUEBA: así verán este correo las personas inscritas. Los datos son de ejemplo, así que el enlace a la inscripción no funciona en esta prueba.',
+    });
   }
 
   return {

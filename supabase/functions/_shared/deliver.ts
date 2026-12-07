@@ -63,7 +63,7 @@ export async function deliver(
   const siteUrl = siteBase();
 
   const msgs = items.map((it) => {
-    const m = compose(it.kind, { event, priv, reg: it.reg, siteUrl, custom: it.custom });
+    const m = compose(it.kind, { event, priv, reg: it.reg, siteUrl, custom: it.custom, test: it.logKind === 'test' });
     return { ...m, to: it.reg.email, subject: (it.subjectPrefix || '') + m.subject };
   });
 
