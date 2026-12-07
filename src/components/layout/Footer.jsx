@@ -31,6 +31,9 @@ export default function Footer() {
               <Link to="/mapa" className="block text-sm text-primary-foreground/70 hover:text-primary-foreground transition-colors">
                 Mapa Biofónico
               </Link>
+              <Link to="/talleres" className="block text-sm text-primary-foreground/70 hover:text-primary-foreground transition-colors">
+                Talleres
+              </Link>
               <Link to="/nosotros" className="block text-sm text-primary-foreground/70 hover:text-primary-foreground transition-colors">
                 Quiénes Somos
               </Link>

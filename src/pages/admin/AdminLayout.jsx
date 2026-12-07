@@ -1,6 +1,6 @@
 import React from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
-import { AudioWaveform, ListMusic, MapPin, ArrowLeft, Newspaper, BookOpen, FileText } from 'lucide-react';
+import { AudioWaveform, ListMusic, MapPin, ArrowLeft, Newspaper, BookOpen, FileText, CalendarDays } from 'lucide-react';
 
 const adminLinks = [
   { path: '/admin', label: 'Especies', icon: ListMusic },
@@ -8,6 +8,7 @@ const adminLinks = [
   { path: '/admin/blog', label: 'Blog', icon: Newspaper },
   { path: '/admin/conceptos', label: 'Conceptos', icon: BookOpen },
   { path: '/admin/publicaciones', label: 'Publicaciones', icon: FileText },
+  { path: '/admin/talleres', label: 'Talleres', icon: CalendarDays },
 ];
 
 export default function AdminLayout() {

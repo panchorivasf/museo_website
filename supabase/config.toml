@@ -1,0 +1,17 @@
+# Supabase CLI settings for the Edge Functions (supabase functions deploy).
+project_id = "museo_website"
+
+# None of these rely on the gateway's JWT check: register and registration are
+# public, send-reminders checks CRON_SECRET, and events-admin checks the caller's
+# session itself and requires them to be in admin_users.
+[functions.register]
+verify_jwt = false
+
+[functions.registration]
+verify_jwt = false
+
+[functions.events-admin]
+verify_jwt = false
+
+[functions.send-reminders]
+verify_jwt = false

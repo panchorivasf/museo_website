@@ -13,6 +13,7 @@ const navLinks = [
   { path: '/blog', label: 'Blog' },
   { path: '/conceptos', label: 'Conceptos' },
   { path: '/publicaciones', label: 'Publicaciones' },
+  { path: '/talleres', label: 'Talleres' },
   { path: '/nosotros', label: 'Nosotros' },
 ];
 

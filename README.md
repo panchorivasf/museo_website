@@ -46,7 +46,9 @@ A web application for exploring and cataloging bioacoustic recordings of wildlif
 
 ## Database
 
-The Supabase schema is defined in [supabase-schema.sql](supabase-schema.sql). Run it in your Supabase SQL editor to set up the required tables.
+The Supabase schema is defined in [supabase-schema.sql](supabase-schema.sql). Run it in your Supabase SQL editor to set up the required tables, then run the files in [supabase/migrations](supabase/migrations) in order. They add admin-only permissions and the talleres (workshop registration) tables.
+
+Talleres also need the Edge Functions in [supabase/functions](supabase/functions), a Resend account for email, and a scheduled job for reminders. See [docs/talleres-setup.md](docs/talleres-setup.md).
 
 ## Tech Stack
 

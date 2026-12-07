@@ -26,12 +26,16 @@ import BlogPost from '@/pages/BlogPost';
 import Concepts from '@/pages/Concepts';
 import ConceptDetail from '@/pages/ConceptDetail';
 import Publications from '@/pages/Publications';
+import Events from '@/pages/Events';
+import EventDetail from '@/pages/EventDetail';
+import MyRegistration from '@/pages/MyRegistration';
 import AdminLayout from '@/pages/admin/AdminLayout';
 import AdminSpecies from '@/pages/admin/AdminSpecies';
 import AdminRecordings from '@/pages/admin/AdminRecordings';
 import AdminBlog from '@/pages/admin/AdminBlog';
 import AdminConcepts from '@/pages/admin/AdminConcepts';
 import AdminPublications from '@/pages/admin/AdminPublications';
+import AdminEvents from '@/pages/admin/AdminEvents';
 
 const AppRoutes = () => {
   const { isLoadingAuth } = useAuth();
@@ -57,6 +61,9 @@ const AppRoutes = () => {
         <Route path="/conceptos" element={<Concepts />} />
         <Route path="/conceptos/:slug" element={<ConceptDetail />} />
         <Route path="/publicaciones" element={<Publications />} />
+        <Route path="/talleres" element={<Events />} />
+        <Route path="/talleres/inscripcion/:token" element={<MyRegistration />} />
+        <Route path="/talleres/:slug" element={<EventDetail />} />
       </Route>
 
       <Route path="/login" element={<Login />} />
@@ -66,13 +73,14 @@ const AppRoutes = () => {
       <Route path="/auth/callback" element={<AuthCallback />} />
       <Route path="/embed/:id" element={<EmbedPlayer />} />
 
-      <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
+      <Route element={<ProtectedRoute requireAdmin unauthenticatedElement={<Navigate to="/login" replace />} />}>
         <Route element={<AdminLayout />}>
           <Route path="/admin" element={<AdminSpecies />} />
           <Route path="/admin/grabaciones" element={<AdminRecordings />} />
           <Route path="/admin/blog" element={<AdminBlog />} />
           <Route path="/admin/conceptos" element={<AdminConcepts />} />
           <Route path="/admin/publicaciones" element={<AdminPublications />} />
+          <Route path="/admin/talleres" element={<AdminEvents />} />
         </Route>
       </Route>
 
